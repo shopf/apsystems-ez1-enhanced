@@ -642,6 +642,16 @@ This integration is not affiliated with APsystems or Sonnenladen GmbH. The goal 
 
 ---
 
+### Intermittent local API communication issues
+
+If the inverter reports intermittent timeouts or unexpected power drops when using the local API:
+
+- **Polling interval** – Use a polling interval within the supported 12–60 second range. The APsystems development team recommends an interval of at least 10 seconds for the current local API architecture.
+- **Diagnostic polling** – Consider increasing the polling interval for extended diagnostic data to reduce the number of API requests.
+- **Independent power measurement** – Compare the reported inverter output with an external AC power meter (e.g. Shelly PM) to determine whether the drop is a communication issue or an actual production interruption.
+
+Short polling intervals do not necessarily indicate the cause of production interruptions. Independent power measurements are recommended to confirm the actual inverter behaviour.
+
 ## Community & Support
 
 | | |
