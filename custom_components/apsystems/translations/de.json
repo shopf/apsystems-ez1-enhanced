@@ -149,6 +149,18 @@
     },
     "inverter_unreachable": {
       "message": "Der Wechselrichter ist nicht erreichbar. Netzwerkverbindung und IP-Adresse prüfen."
+    },
+    "inverter_not_operable": {
+      "message": "Befehl nicht gesendet: Der Wechselrichter ist nicht erreichbar oder nicht in Betrieb."
+    },
+    "power_limit_offline": {
+      "message": "Die Leistungsbegrenzung kann nicht geändert werden – der Wechselrichter ist derzeit offline. Der zuletzt bekannte Wert wird angezeigt und automatisch wiederhergestellt, sobald der Wechselrichter wieder online ist."
+    },
+    "power_limit_out_of_range": {
+      "message": "Die Leistungsbegrenzung {value} W liegt außerhalb des zulässigen Bereichs ({min} W – {max} W) für diesen Wechselrichter."
+    },
+    "power_limit_set_failed": {
+      "message": "Die Leistungsbegrenzung konnte nicht auf {value} W gesetzt werden: {error}"
     }
   },
   "notifications": {

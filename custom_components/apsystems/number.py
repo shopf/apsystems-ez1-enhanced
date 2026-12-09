@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .api_errors import DEVICE_ERRORS
-from .const import LOGGER
+from .const import DOMAIN, LOGGER
 from .coordinator import ApSystemsConfigEntry, ApSystemsData, ApSystemsDataCoordinator
 from .entity import ApSystemsEntity
 
@@ -101,17 +101,21 @@ class ApSystemsMaxPowerNumber(
         """
         if not self.coordinator.inverter_reachable:
             raise HomeAssistantError(
-                "Cannot change power limit – inverter is currently offline. "
-                "The last known limit is displayed and will be restored automatically "
-                "when the inverter comes back online."
+                translation_domain=DOMAIN,
+                translation_key="power_limit_offline",
             )
         min_p = self.native_min_value
         max_p = self.native_max_value
 
         if not min_p <= value <= max_p:
             raise HomeAssistantError(
-                f"Power limit {value}W is outside the allowed range "
-                f"({min_p}W – {max_p}W) for this inverter."
+                translation_domain=DOMAIN,
+                translation_key="power_limit_out_of_range",
+                translation_placeholders={
+                    "value": f"{value:g}",
+                    "min": f"{min_p:g}",
+                    "max": f"{max_p:g}",
+                },
             )
 
         # Wait for active poll to complete before sending command
@@ -148,7 +152,12 @@ class ApSystemsMaxPowerNumber(
         except DEVICE_ERRORS as err:
             LOGGER.error("Failed to set power limit to %sW: %s", value, err)
             raise HomeAssistantError(
-                f"Could not set power limit to {value}W: {err}"
+                translation_domain=DOMAIN,
+                translation_key="power_limit_set_failed",
+                translation_placeholders={
+                    "value": f"{value:g}",
+                    "error": str(err) or type(err).__name__,
+                },
             ) from err
         finally:
             self.coordinator._poll_active = False

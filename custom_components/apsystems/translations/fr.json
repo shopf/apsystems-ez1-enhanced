@@ -149,6 +149,18 @@
     },
     "inverter_unreachable": {
       "message": "L'onduleur est inaccessible. Vérifiez la connexion réseau et l'adresse IP."
+    },
+    "inverter_not_operable": {
+      "message": "Commande non envoyée : l'onduleur est inaccessible ou ne fonctionne pas."
+    },
+    "power_limit_offline": {
+      "message": "Impossible de modifier la limite de puissance – l'onduleur est actuellement hors ligne. La dernière limite connue est affichée et sera rétablie automatiquement lorsque l'onduleur sera de nouveau en ligne."
+    },
+    "power_limit_out_of_range": {
+      "message": "La limite de puissance de {value} W est en dehors de la plage autorisée ({min} W – {max} W) pour cet onduleur."
+    },
+    "power_limit_set_failed": {
+      "message": "Impossible de définir la limite de puissance à {value} W : {error}"
     }
   },
   "notifications": {

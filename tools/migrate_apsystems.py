@@ -264,7 +264,7 @@ def build_plan(conn: sqlite3.Connection, config_dir: Path, renames: dict[str, st
     if not names:
         plan.errors.append(
             "shopf ist nicht installiert (Ordner custom_components/apsystems fehlt). "
-            "Bitte zuerst per HACS herunterladen – aber noch NICHT einrichten."
+            "Bitte zuerst über den Marketplace (bis HA 2026.10: HACS) herunterladen – aber noch NICHT einrichten."
         )
     registry = load_registry(config_dir)
     old_via_registry = load_old_entities(config_dir)  # entity_id -> (Präfix, key), sehr sicher

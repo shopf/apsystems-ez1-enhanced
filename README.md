@@ -2,13 +2,14 @@
 
 # APsystems EZ1 – Community Enhanced Integration
 
-[![HACS Custom Repository](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
-[![HA Version](https://img.shields.io/badge/Home%20Assistant-2024.6%2B-blue.svg)](https://www.home-assistant.io)
+[![Marketplace Custom Repository](https://img.shields.io/badge/Marketplace-Custom-orange.svg)](#installation)
+[![GitHub Release](https://img.shields.io/github/release/shopf/apsystems-ez1-enhanced.svg)](https://github.com/shopf/apsystems-ez1-enhanced/releases)
+[![HA Version](https://img.shields.io/badge/Home%20Assistant-2025.3%2B-blue.svg)](https://www.home-assistant.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Eine Community-gepflegte, verbesserte Version der offiziellen [APsystems Home Assistant Integration](https://www.home-assistant.io/integrations/apsystems/).
 
-Diese Integration behebt mehrere Bugs der offiziellen Integration, verbessert die Firmware-Kompatibilität und fügt nützliche Verbesserungen und Sensoren hinzu. Die Kommunikation erfolgt ausschließlich über das **lokale Netzwerk** – keine Cloud erforderlich.
+Diese Integration behebt mehrere Bugs der offiziellen Integration, verbessert die Firmware-Kompatibilität und fügt nützliche Verbesserungen und Sensoren hinzu. Die Kommunikation erfolgt ausschließlich über das **lokale Netzwerk** (keine Cloud erforderlich).
 
 ---
 
@@ -16,7 +17,7 @@ Diese Integration behebt mehrere Bugs der offiziellen Integration, verbessert di
 
 Am 4. März 2026 hat die Jakkaru GmbH eine kritische Sicherheitslücke im EZ1-M veröffentlicht. Angreifer können über den APsystems MQTT-Cloud-Server beliebige Firmware auf den Wechselrichter aufspielen – ohne physischen Zugang. Betroffen sind ca. 100.000 Geräte weltweit.
 
-**Firmware 1.12.2 schließt diese Lücke – ein Update wird dringend empfohlen.**
+**Firmware 1.12.2 schließt diese Lücke → ein Update wird dringend empfohlen.**
 
 Nutzer im Local Mode sind weniger exponiert da keine aktive Cloud-Verbindung besteht, aber ein Update bleibt trotzdem empfehlenswert.
 
@@ -186,14 +187,26 @@ Im Reconfigure-Dialog kann der Lifetime-Energie-Offset pro Eingang eingetragen w
 
 ## Installation
 
-### Via HACS (empfohlen)
+### Über den Marketplace (Home Assistant 2026.11 oder neuer, empfohlen)
 
-1. HACS in Home Assistant öffnen
-2. **Integrationen** auswählen
-3. Drei-Punkte-Menü → **Benutzerdefinierte Repositories**
-4. Repository-URL hinzufügen, Kategorie: **Integration**
-5. Nach „APsystems" suchen und installieren
-6. Home Assistant neu starten
+[![Repository im Home Assistant Marketplace öffnen.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=shopf&repository=apsystems-ez1-enhanced&category=integration)
+
+Der Button öffnet deine Home-Assistant-Instanz und bietet an, dieses Repository hinzuzufügen. Alternativ von Hand:
+
+1. **Einstellungen → Marketplace** öffnen
+2. Oben rechts **Über Link hinzufügen** wählen
+3. `https://github.com/shopf/apsystems-ez1-enhanced` einfügen
+4. **APsystems EZ1 Community Enhanced** installieren
+5. Home Assistant neu starten, falls der Marketplace dazu auffordert
+6. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „APsystems (Community Enhanced)" suchen
+
+> ℹ️ Zum Hinzufügen eigener Repositories braucht der Marketplace ein verbundenes GitHub-Konto. Die Anmeldung läuft über einen Code, den du auf GitHub bestätigst.
+
+#### Ältere Home-Assistant-Versionen (bis 2026.10): HACS
+
+- **HACS → Integrationen → ⋮ → Benutzerdefinierte Repositories**
+- Repository-URL einfügen, Kategorie **Integration**, installieren
+- Home Assistant neu starten
 
 ### Manuell
 
@@ -201,7 +214,7 @@ Im Reconfigure-Dialog kann der Lifetime-Energie-Offset pro Eingang eingetragen w
 2. Ordner `custom_components/apsystems` in das HA-Konfigurationsverzeichnis kopieren:
    `<config>/custom_components/apsystems/`
 3. Home Assistant neu starten
-4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „APsystems" suchen
+4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** → „APsystems (Community Enhanced)" suchen
 
 ---
 
@@ -212,7 +225,7 @@ Diese Integration ersetzt die offizielle HA APsystems Integration automatisch �
 **So einfach geht es:**
 
 1. Backup erstellen (**Einstellungen → System → Backups**)
-2. Diese Integration via HACS als Custom Repository hinzufügen und installieren
+2. Diese Integration über den Marketplace hinzufügen und installieren (siehe [Installation](#installation))
 3. Home Assistant neu starten
 4. Integration über die UI einrichten (IP-Adresse, Port, Gerätename)
 
@@ -242,8 +255,8 @@ APsystems veröffentlicht keine öffentliche Firmware-Datenbank. Updates sind au
 
 ## Voraussetzungen
 
-- Home Assistant 2024.6 oder neuer
-- APsystems EZ1-M oder EZ1-D mit aktiviertem Local Mode
+- Home Assistant 2025.3 oder neuer
+- APsystems EZ1 (z. B. EZ1-M, EZ1-D, EZ1-LV, EZ1-SPE) mit aktiviertem Local Mode
 - `apsystems-ez1==2.7.0` (wird automatisch installiert)
 
 ### Local Mode aktivieren
@@ -331,13 +344,13 @@ MIT License – siehe [LICENSE](LICENSE)
 
 # APsystems EZ1 – Community Enhanced Integration
 
-[![HACS Custom Repository](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
-[![HA Version](https://img.shields.io/badge/Home%20Assistant-2024.6%2B-blue.svg)](https://www.home-assistant.io)
+[![Marketplace Custom Repository](https://img.shields.io/badge/Marketplace-Custom-orange.svg)](#installation-1)
+[![HA Version](https://img.shields.io/badge/Home%20Assistant-2025.3%2B-blue.svg)](https://www.home-assistant.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 A community-maintained, improved version of the official [APsystems Home Assistant Integration](https://www.home-assistant.io/integrations/apsystems/).
 
-This integration fixes several bugs in the official integration, improves firmware compatibility, and adds useful enhancements and sensors. Communication happens exclusively over the **local network** – no cloud required.
+This integration fixes several bugs in the official integration, improves firmware compatibility, and adds useful enhancements and sensors. Communication happens exclusively over the **local network** (no cloud required).
 
 ---
 
@@ -345,7 +358,7 @@ This integration fixes several bugs in the official integration, improves firmwa
 
 On March 4, 2026, Jakkaru GmbH disclosed a critical security vulnerability in the EZ1-M. Attackers could push arbitrary firmware onto the inverter via the APsystems MQTT cloud server – without physical access. Roughly 100,000 devices worldwide are affected.
 
-**Firmware 1.12.2 closes this gap – an update is strongly recommended.**
+**Firmware 1.12.2 closes this gap → an update is strongly recommended.**
 
 Users running in Local Mode are less exposed since there is no active cloud connection, but an update is still recommended.
 
@@ -515,14 +528,26 @@ The lifetime energy offset per input can be entered in the Reconfigure dialog an
 
 ## Installation
 
-### Via HACS (recommended)
+### Via the Marketplace (Home Assistant 2026.11 or newer, recommended)
 
-1. Open HACS in Home Assistant
-2. Select **Integrations**
-3. Three-dot menu → **Custom repositories**
-4. Add repository URL, category: **Integration**
-5. Search for "APsystems" and install
-6. Restart Home Assistant
+[![Open this repository in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=shopf&repository=apsystems-ez1-enhanced&category=integration)
+
+The button opens your Home Assistant instance and offers to add this repository. Or do it by hand:
+
+1. Open **Settings → Marketplace**
+2. At the top right, choose **Add from link**
+3. Paste `https://github.com/shopf/apsystems-ez1-enhanced`
+4. Install **APsystems EZ1 Community Enhanced**
+5. Restart Home Assistant if the Marketplace asks for it
+6. **Settings → Devices & Services → Add Integration** → search for "APsystems (Community Enhanced)"
+
+> ℹ️ To add your own repository, the Marketplace needs a connected GitHub account. Sign-in works through a code that you confirm on GitHub.
+
+#### Older Home Assistant versions (up to 2026.10): HACS
+
+- **HACS → Integrations → ⋮ → Custom repositories**
+- Paste the repository URL, category **Integration**, install
+- Restart Home Assistant
 
 ### Manual
 
@@ -530,7 +555,7 @@ The lifetime energy offset per input can be entered in the Reconfigure dialog an
 2. Copy the `custom_components/apsystems` folder into your HA config directory:
    `<config>/custom_components/apsystems/`
 3. Restart Home Assistant
-4. **Settings → Devices & Services → Add Integration** → search for "APsystems"
+4. **Settings → Devices & Services → Add Integration** → search for "APsystems (Community Enhanced)"
 
 ---
 
@@ -541,7 +566,7 @@ This integration automatically replaces the official HA APsystems integration �
 **It's this simple:**
 
 1. Create a backup (**Settings → System → Backups**)
-2. Add this integration via HACS as a custom repository and install it
+2. Add this integration via the Marketplace and install it (see [Installation](#installation-1))
 3. Restart Home Assistant
 4. Set up the integration via the UI (IP address, port, device name)
 
@@ -571,8 +596,8 @@ APsystems does not publish a public firmware database. Updates are only availabl
 
 ## Requirements
 
-- Home Assistant 2024.6 or newer
-- APsystems EZ1-M or EZ1-D with Local Mode enabled
+- Home Assistant 2025.3 or newer
+- APsystems EZ1 (e.g. EZ1-M, EZ1-D, EZ1-LV, EZ1-SPE) with Local Mode enabled
 - `apsystems-ez1==2.7.0` (installed automatically)
 
 ### Enabling Local Mode

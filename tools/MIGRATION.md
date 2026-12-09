@@ -47,11 +47,13 @@ Einstellungen → System → Backups → Backup erstellen, danach herunterladen 
 
 Das Skript liest die Ziel-Entity-Namen direkt aus den Übersetzungsdateien der installierten shopf-Version. shopf muss deshalb bereits im `custom_components`-Ordner liegen, bevor du analysierst oder migrierst:
 
-1. HACS → Integrationen → Drei-Punkte-Menü → Benutzerdefinierte Repositories
-2. URL: `https://github.com/shopf/apsystems-ez1-enhanced`, Kategorie: Integration
-3. "APsystems (Community Enhanced)" installieren
-4. Home Assistant **neu starten**, wenn HACS es verlangt
+1. Einstellungen → Marketplace → oben rechts **Über Link hinzufügen**
+2. URL: `https://github.com/shopf/apsystems-ez1-enhanced` einfügen
+3. "APsystems EZ1 Community Enhanced" installieren
+4. Home Assistant **neu starten**, wenn der Marketplace es verlangt
 5. **Noch nicht** über Geräte & Dienste einrichten – erst nach der Migration (Schritt 6)
+
+> Home Assistant bis 2026.10: statt des Marketplace HACS verwenden (HACS → Integrationen → Drei-Punkte-Menü → Benutzerdefinierte Repositories, Kategorie: Integration).
 
 ### Schritt 3: Alte Integration entfernen
 
@@ -157,7 +159,7 @@ python3 /config/migrate_apsystems.py --analyze /homeassistant/home-assistant_v2.
 ```
 
 ### "shopf ist nicht installiert"
-shopf muss vor der Analyse per HACS heruntergeladen sein (Schritt 2), auch wenn es noch nicht eingerichtet ist. Das Skript braucht dessen Übersetzungsdateien, um die Ziel-Namen zu berechnen.
+shopf muss vor der Analyse über den Marketplace heruntergeladen sein (Schritt 2), auch wenn es noch nicht eingerichtet ist. Das Skript braucht dessen Übersetzungsdateien, um die Ziel-Namen zu berechnen.
 
 ### "Datenbank ungewöhnlich klein" / externe Datenbank
 Falscher Pfad, beschädigte Datei, oder eine in `configuration.yaml` konfigurierte externe Datenbank. Unter Einstellungen → System → Speicher prüfen. Oder z.B. im App-Store "SQLite Web" herunterladen und für die weitere Analyse verwenden.

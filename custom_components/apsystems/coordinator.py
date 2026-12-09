@@ -1487,7 +1487,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
         _verify_due = self._power_limit_verify_at > 0 and _now >= self._power_limit_verify_at
         _do_restore = not self._power_limit_restored or _verify_due
         if self._stable_polls_after_error >= 2 and self.current_max_power is not None and _do_restore and self.inverter_switch_on:
-            _restore_attempt = self._stable_polls_after_error
+            _restore_attempt = self._stable_polls_after_error - 1
             if not self._power_limit_restored and _restore_attempt <= _MAX_RESTORE_ATTEMPTS:
                 try:
                     inverter_limit = await self.api.get_max_power()

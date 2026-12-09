@@ -14,7 +14,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import LOGGER
+from .const import DOMAIN, LOGGER
 from .coordinator import ApSystemsConfigEntry, ApSystemsData, ApSystemsDataCoordinator
 from .entity import ApSystemsEntity
 
@@ -88,7 +88,8 @@ class ApSystemsInverterSwitch(
         """
         if not self.coordinator.inverter_reachable:
             raise HomeAssistantError(
-                "Command not sent: inverter is unreachable."
+                translation_domain=DOMAIN,
+                translation_key="inverter_unreachable",
             )
         if not await self._wait_for_poll():
             return
@@ -115,7 +116,8 @@ class ApSystemsInverterSwitch(
         """Turn the inverter off."""
         if not self._inverter_operable():
             raise HomeAssistantError(
-                "Command not sent: inverter is unreachable or not operating."
+                translation_domain=DOMAIN,
+                translation_key="inverter_not_operable",
             )
         if not await self._wait_for_poll():
             return

@@ -149,6 +149,18 @@
     },
     "inverter_unreachable": {
       "message": "The inverter is not reachable. Check network connection and IP address."
+    },
+    "inverter_not_operable": {
+      "message": "Command not sent: the inverter is unreachable or not operating."
+    },
+    "power_limit_offline": {
+      "message": "Cannot change the power limit – the inverter is currently offline. The last known limit is displayed and will be restored automatically when the inverter comes back online."
+    },
+    "power_limit_out_of_range": {
+      "message": "Power limit {value} W is outside the allowed range ({min} W – {max} W) for this inverter."
+    },
+    "power_limit_set_failed": {
+      "message": "Could not set power limit to {value} W: {error}"
     }
   },
   "notifications": {

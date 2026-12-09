@@ -149,6 +149,18 @@
     },
     "inverter_unreachable": {
       "message": "O inversor não está acessível. Verifique a ligação de rede e o endereço IP."
+    },
+    "inverter_not_operable": {
+      "message": "Comando não enviado: o inversor não está acessível ou não está em funcionamento."
+    },
+    "power_limit_offline": {
+      "message": "Não é possível alterar o limite de potência – o inversor está atualmente offline. O último limite conhecido é apresentado e será restaurado automaticamente quando o inversor voltar a ficar online."
+    },
+    "power_limit_out_of_range": {
+      "message": "O limite de potência de {value} W está fora do intervalo permitido ({min} W – {max} W) para este inversor."
+    },
+    "power_limit_set_failed": {
+      "message": "Não foi possível definir o limite de potência para {value} W: {error}"
     }
   },
   "notifications": {
