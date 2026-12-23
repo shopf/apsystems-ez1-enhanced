@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Configurar inversor APsystems",
@@ -49,11 +50,25 @@
           "detail_poll": "Si está desactivado, solo se consultan potencia y energía.",
           "alarm_notifications": "Si está activado, aparece una notificación persistente de HA en caso de cortocircuito o fallo de red. Desactivar si prefiere monitorizar los estados de alarma solo mediante sensores."
         }
+      },
+      "dhcp_confirm": {
+        "title": "APsystems EZ1 descubierto",
+        "description": "Se encontró un inversor APsystems EZ1 (ID: {device_id}, Firmware: {firmware}) en {ip}. ¿Deseas añadirlo a Home Assistant?",
+        "data": {
+          "device_name": "Nombre del dispositivo"
+        }
       }
     },
     "error": {
       "cannot_connect": "Error al conectar con el inversor. Comprueba la dirección IP y el puerto.",
-      "invalid_offset": "Valor de desplazamiento no válido. Introduce un número en kWh, p. ej. '542.3', o deja el campo vacío."
+      "invalid_offset": "Valor de desplazamiento no válido. Introduce un número en kWh, p. ej. '542.3', o deja el campo vacío.",
+      "wrong_device": "El dispositivo en esta dirección es un inversor diferente (el ID del dispositivo no coincide)."
+    },
+    "abort": {
+      "already_configured": "Este inversor ya está configurado.",
+      "reconfigure_successful": "Configuración actualizada correctamente.",
+      "cannot_connect": "No se pudo conectar con el dispositivo descubierto.",
+      "not_apsystems": "El dispositivo descubierto no es un inversor APsystems EZ1 compatible."
     }
   },
   "entity": {

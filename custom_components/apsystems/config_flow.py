@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_IP_ADDRESS, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .api_errors import DEVICE_ERRORS
 from .const import (
@@ -83,6 +84,8 @@ class ApSystemsFlowHandler(ConfigFlow, domain=DOMAIN):
                 try:
                     device_info = await api.get_device_info()
                 except DEVICE_ERRORS:
+                    device_info = None
+                if device_info is None:
                     errors["base"] = "cannot_connect"
                 else:
                     uid = device_info.deviceId
@@ -189,16 +192,35 @@ class ApSystemsFlowHandler(ConfigFlow, domain=DOMAIN):
             except ValueError:
                 errors[CONF_LIFETIME_OFFSET_P2] = "invalid_offset"
 
+            new_ip = user_input.get(CONF_IP_ADDRESS, entry.data[CONF_IP_ADDRESS])
+            new_port = user_input.get(CONF_PORT, entry.data.get(CONF_PORT, DEFAULT_PORT))
+            ip_or_port_changed = (
+                new_ip != entry.data[CONF_IP_ADDRESS]
+                or new_port != entry.data.get(CONF_PORT, DEFAULT_PORT)
+            )
+
+            if not errors and ip_or_port_changed:
+                api = APsystemsEZ1M(
+                    ip_address=new_ip,
+                    port=new_port,
+                    timeout=10,
+                    session=async_get_clientsession(self.hass),
+                )
+                try:
+                    device_info = await api.get_device_info()
+                except DEVICE_ERRORS:
+                    device_info = None
+                if device_info is None:
+                    errors["base"] = "cannot_connect"
+                elif entry.unique_id and device_info.deviceId != entry.unique_id:
+                    errors["base"] = "wrong_device"
+
             if not errors:
                 return self.async_update_reload_and_abort(
                     entry,
                     data_updates={
-                        CONF_IP_ADDRESS: user_input.get(
-                            CONF_IP_ADDRESS, entry.data[CONF_IP_ADDRESS]
-                        ),
-                        CONF_PORT: user_input.get(
-                            CONF_PORT, entry.data.get(CONF_PORT, DEFAULT_PORT)
-                        ),
+                        CONF_IP_ADDRESS: new_ip,
+                        CONF_PORT: new_port,
                         CONF_POLLING_INTERVAL: user_input.get(
                             CONF_POLLING_INTERVAL,
                             entry.data.get(CONF_POLLING_INTERVAL, POLLING_INTERVAL),
@@ -275,5 +297,79 @@ class ApSystemsFlowHandler(ConfigFlow, domain=DOMAIN):
                 "offset_info": offset_info,
                 "min_interval": str(MIN_POLLING_INTERVAL),
                 "max_interval": str(MAX_POLLING_INTERVAL),
+            },
+        )
+
+    async def async_step_dhcp(
+        self, discovery_info: DhcpServiceInfo
+    ) -> ConfigFlowResult:
+        """Handle DHCP discovery of an APsystems EZ1 inverter."""
+        ip = discovery_info.ip
+        api = APsystemsEZ1M(
+            ip_address=ip,
+            port=DEFAULT_PORT,
+            timeout=10,
+            session=async_get_clientsession(self.hass),
+        )
+        try:
+            device_info = await api.get_device_info()
+        except DEVICE_ERRORS:
+            return self.async_abort(reason="cannot_connect")
+
+        uid = getattr(device_info, "deviceId", None)
+        dev_ver = str(getattr(device_info, "devVer", ""))
+
+        # Verify that the responding device is genuinely an EZ1 inverter
+        if not uid or not dev_ver.upper().startswith("EZ1"):
+            return self.async_abort(reason="not_apsystems")
+
+        await self.async_set_unique_id(uid)
+        self._abort_if_unique_id_configured(
+            updates={CONF_IP_ADDRESS: ip, CONF_PORT: DEFAULT_PORT}
+        )
+
+        self._discovered_ip = ip
+        self._discovered_uid = uid
+        self._discovered_ver = dev_ver
+        self.context["title_placeholders"] = {
+            "name": f"{DEFAULT_DEVICE_NAME} ({ip})"
+        }
+        return await self.async_step_dhcp_confirm()
+
+    async def async_step_dhcp_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Confirm discovery of an APsystems EZ1 inverter."""
+        if user_input is not None:
+            device_name = (
+                user_input.get(CONF_DEVICE_NAME, DEFAULT_DEVICE_NAME).strip()
+                or DEFAULT_DEVICE_NAME
+            )
+            return self.async_create_entry(
+                title=device_name,
+                data={
+                    CONF_IP_ADDRESS: self._discovered_ip,
+                    CONF_PORT: DEFAULT_PORT,
+                    CONF_DEVICE_NAME: device_name,
+                    CONF_POLLING_INTERVAL: POLLING_INTERVAL,
+                    CONF_LIFETIME_OFFSET_P1: 0.0,
+                    CONF_LIFETIME_OFFSET_P2: 0.0,
+                    CONF_BATTERY_SYSTEM: False,
+                    CONF_DETAIL_POLL: True,
+                    CONF_SLOW_DETAIL_POLL: False,
+                },
+            )
+
+        return self.async_show_form(
+            step_id="dhcp_confirm",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_DEVICE_NAME, default=DEFAULT_DEVICE_NAME): str,
+                }
+            ),
+            description_placeholders={
+                "ip": self._discovered_ip,
+                "device_id": self._discovered_uid,
+                "firmware": self._discovered_ver,
             },
         )

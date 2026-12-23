@@ -53,6 +53,8 @@ Das Skript liest die Ziel-Entity-Namen direkt aus den Übersetzungsdateien der i
 4. Home Assistant **neu starten**, wenn der Marketplace es verlangt
 5. **Noch nicht** über Geräte & Dienste einrichten – erst nach der Migration (Schritt 6)
 
+> ℹ️ **Automatische Erkennung:** Nach dem Neustart kann Home Assistant den Wechselrichter von selbst erkennen und unter Einstellungen → Geräte & Dienste eine Karte **„Entdeckt: APsystems EZ1“** anzeigen. Diese Karte **jetzt nicht bestätigen** – sonst werden die neuen Entitäten angelegt, bevor die Migration gelaufen ist. Lass sie einfach stehen (nicht auf „Ignorieren“ klicken, das würde einen Eintrag anlegen, vor dem das Skript warnt). Öffnet der Marketplace nach der Installation direkt einen Einrichtungsdialog, schließe ihn ebenfalls, ohne ihn abzusenden.
+
 > Home Assistant bis 2026.10: statt des Marketplace HACS verwenden (HACS → Integrationen → Drei-Punkte-Menü → Benutzerdefinierte Repositories, Kategorie: Integration).
 
 ### Schritt 3: Alte Integration entfernen
@@ -108,7 +110,9 @@ Einstellungen → Geräte & Dienste → Integration hinzufügen → "APsystems (
 **Der Gerätename muss exakt so eingetragen werden, dass er auf demselben Präfix führt wie in der Migrations-Vorschau angezeigt** (z.B. "WR17" → Präfix `wr17`). Ein abweichender Name erzeugt neue, leere Entities statt die migrierten zu
 übernehmen (meist erkennbar an einem `_2`-Suffix in der Entity-ID).
 
-Bei mehreren Wechselrichtern: für jeden einzeln wiederholen.
+Alternativ kannst du die Karte **„Entdeckt: APsystems EZ1“** verwenden, falls sie angezeigt wird (die IP-Adresse ist dort bereits eingetragen). **Achtung:** Das Feld „Gerätename“ ist dort mit dem Standardnamen vorbelegt. Ändere ihn auf exakt den Namen aus der Migrations-Vorschau, sonst gilt dieselbe Warnung wie oben (neue, leere Entities).
+
+Bei mehreren Wechselrichtern: für jeden einzeln wiederholen (die Karte erscheint pro Wechselrichter einmal).
 
 ### Schritt 7: Prüfen
 
@@ -165,7 +169,7 @@ shopf muss vor der Analyse über den Marketplace heruntergeladen sein (Schritt 2
 Falscher Pfad, beschädigte Datei, oder eine in `configuration.yaml` konfigurierte externe Datenbank. Unter Einstellungen → System → Speicher prüfen. Oder z.B. im App-Store "SQLite Web" herunterladen und für die weitere Analyse verwenden.
 
 ### Konflikte in der Vorschau
-Meist weil shopf schon einmal eingerichtet war und dabei eigene, leere Einträge unter den Ziel-Namen angelegt hat. In HA die shopf-Integration entfernen, darunter ggf. die leere Statistik löschen (Einstellungen → Werkzeuge → Statistik → betroffene Entität → Statistik löschen), dann `--analyze` erneut ausführen.
+Meist weil shopf schon einmal eingerichtet war (auch über die Karte „Entdeckt: APsystems EZ1“) und dabei eigene, leere Einträge unter den Ziel-Namen angelegt hat. In HA die shopf-Integration entfernen, darunter ggf. die leere Statistik löschen (Einstellungen → Werkzeuge → Statistik → betroffene Entität → Statistik löschen), dann `--analyze` erneut ausführen.
 
 ### Einzelne fehlende Sensoren nachträglich reparieren
 Ist die Migration bereits gelaufen und danach fällt auf, dass ein einzelner Sensor bei Null anfängt (weil er von `--analyze` nicht erkannt wurde), lässt sich das gezielt nachholen.

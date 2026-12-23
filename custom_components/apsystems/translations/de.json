@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "APsystems Wechselrichter einrichten",
@@ -49,11 +50,25 @@
           "detail_poll": "Wenn deaktiviert werden nur Leistung und Energie abgefragt. Deaktivieren wenn der Wechselrichter auch mit langsamerem Abfragen instabil bleibt (letzter Ausweg, z. B. EZ1-D mit sehr alter Firmware).",
           "alarm_notifications": "Wenn aktiviert, erscheint bei Kurzschluss oder Netzausfall eine HA-Benachrichtigung. Deaktivieren wenn nur die Sensorenzustände gewünscht sind."
         }
+      },
+      "dhcp_confirm": {
+        "title": "APsystems EZ1 entdeckt",
+        "description": "Ein APsystems EZ1-Wechselrichter (ID: {device_id}, Firmware: {firmware}) wurde unter {ip} gefunden. Möchtest du ihn zu Home Assistant hinzufügen?",
+        "data": {
+          "device_name": "Gerätename"
+        }
       }
     },
     "error": {
       "cannot_connect": "Verbindung zum Wechselrichter fehlgeschlagen. IP-Adresse und Port prüfen.",
-      "invalid_offset": "Ungültiger Offset-Wert. Bitte eine Zahl in kWh eingeben, z. B. '542.3', oder das Feld leer lassen."
+      "invalid_offset": "Ungültiger Offset-Wert. Bitte eine Zahl in kWh eingeben, z. B. '542.3', oder das Feld leer lassen.",
+      "wrong_device": "Das Gerät unter dieser Adresse ist ein anderer Wechselrichter (abweichende Geräte-ID)."
+    },
+    "abort": {
+      "already_configured": "Dieser Wechselrichter ist bereits eingerichtet.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert.",
+      "cannot_connect": "Verbindung zum entdeckten Gerät fehlgeschlagen.",
+      "not_apsystems": "Das entdeckte Gerät ist kein unterstützter APsystems EZ1-Wechselrichter."
     }
   },
   "entity": {

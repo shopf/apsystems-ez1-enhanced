@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Set up APsystems inverter",
@@ -49,11 +50,25 @@
           "detail_poll": "When disabled, only power and energy are polled. Disable if the inverter remains unstable (last resort, especially for EZ1-D with very old firmware).",
           "alarm_notifications": "When enabled, a persistent HA notification appears on short circuit or grid failure. Disable if you prefer to monitor alarm states via sensors only."
         }
+      },
+      "dhcp_confirm": {
+        "title": "APsystems EZ1 discovered",
+        "description": "An APsystems EZ1 inverter (ID: {device_id}, Firmware: {firmware}) was found at {ip}. Would you like to add it to Home Assistant?",
+        "data": {
+          "device_name": "Device name"
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to the inverter. Check IP address and port.",
-      "invalid_offset": "Invalid offset value. Please enter a number in kWh, e.g. '542.3', or leave the field empty."
+      "invalid_offset": "Invalid offset value. Please enter a number in kWh, e.g. '542.3', or leave the field empty.",
+      "wrong_device": "The device at this address is a different inverter (device ID mismatch)."
+    },
+    "abort": {
+      "already_configured": "This inverter is already configured.",
+      "reconfigure_successful": "Configuration updated successfully.",
+      "cannot_connect": "Failed to connect to the discovered device.",
+      "not_apsystems": "The discovered device is not a supported APsystems EZ1 inverter."
     }
   },
   "entity": {

@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Configurer l'onduleur APsystems",
@@ -49,11 +50,25 @@
           "detail_poll": "Si désactivé, seules la puissance et l'énergie sont interrogées.",
           "alarm_notifications": "Si activé, une notification HA persistante apparaît en cas de court-circuit ou de panne de réseau. Désactiver si vous préférez surveiller les alarmes uniquement via les capteurs."
         }
+      },
+      "dhcp_confirm": {
+        "title": "APsystems EZ1 découvert",
+        "description": "Un onduleur APsystems EZ1 (ID : {device_id}, Firmware : {firmware}) a été trouvé à l'adresse {ip}. Voulez-vous l'ajouter à Home Assistant?",
+        "data": {
+          "device_name": "Nom de l'appareil"
+        }
       }
     },
     "error": {
       "cannot_connect": "Échec de connexion à l'onduleur. Vérifiez l'adresse IP et le port.",
-      "invalid_offset": "Valeur de décalage invalide. Entrez un nombre en kWh, par ex. '542.3', ou laissez le champ vide."
+      "invalid_offset": "Valeur de décalage invalide. Entrez un nombre en kWh, par ex. '542.3', ou laissez le champ vide.",
+      "wrong_device": "L'appareil à cette adresse est un autre onduleur (l'ID de l'appareil ne correspond pas)."
+    },
+    "abort": {
+      "already_configured": "Cet onduleur est déjà configuré.",
+      "reconfigure_successful": "Configuration mise à jour avec succès.",
+      "cannot_connect": "Échec de la connexion à l'appareil découvert.",
+      "not_apsystems": "L'appareil découvert n'est pas un onduleur APsystems EZ1 pris en charge."
     }
   },
   "entity": {

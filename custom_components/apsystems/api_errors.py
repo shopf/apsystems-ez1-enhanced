@@ -42,4 +42,4 @@ RESPONSE_ERRORS: tuple[type[BaseException], ...] = (
     ValueError,
 )
 
-DEVICE_ERRORS: tuple[type[BaseException], ...] = API_ERRORS
+DEVICE_ERRORS: tuple[type[BaseException], ...] = (*API_ERRORS, *RESPONSE_ERRORS)

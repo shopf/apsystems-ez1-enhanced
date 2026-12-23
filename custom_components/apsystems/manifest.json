@@ -7,7 +7,12 @@
   "issue_tracker": "https://github.com/shopf/apsystems-ez1-enhanced/issues",
   "integration_type": "device",
   "iot_class": "local_polling",
+  "dhcp": [
+    {
+      "hostname": "apsystems*"
+    }
+  ],
   "loggers": ["APsystemsEZ1"],
   "requirements": ["apsystems-ez1==2.7.0"],
-  "version": "1.7.2"
+  "version": "1.7.3"
 }

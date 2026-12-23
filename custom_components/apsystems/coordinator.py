@@ -23,7 +23,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
-from .api_errors import DEVICE_ERRORS
+from .api_errors import DEVICE_ERRORS, RESPONSE_ERRORS
 from .const import (
     CONF_ALARM_NOTIFICATIONS,
     CONF_BATTERY_SYSTEM,
@@ -84,6 +84,10 @@ _ALARM_POLL_INTERVAL = 10
 # the configured polling interval. Voltage / temperature sensors stay fresh
 # enough; power / energy sensors continue updating on every poll.
 _DETAIL_MIN_INTERVAL = 60.0  # seconds between getOutputDataDetail calls
+
+# Number of consecutive transport/timeout errors before assuming
+# getOutputDataDetail is permanently unsupported on this firmware.
+_DETAIL_MAX_FAILURES = 5
 
 _SWITCH_RESTORE_START_POLL = 3
 _SWITCH_RESTORE_MAX_ATTEMPTS = 5
@@ -283,6 +287,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
         self._last_temperature: float | None = None
         # True once /getOutputDataDetail has succeeded at least once
         self._detail_supported: bool | None = None  # None = not yet tested
+        self._detail_fail_count: int = 0
         # True if the inverter ever reported DC input fields (v1/v2/c1/c2).
         # False means the model does not expose them.
         self._dc_fields_supported: bool | None = None  # None = not yet seen
@@ -497,6 +502,23 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
             )
             # Do NOT update default_max_power – keeps retry condition True
 
+    async def _read_inverter_max_power(self) -> int | None:
+        """Read current RAM power limit from /getMaxPower.
+
+        Supports both 'maxPower' (standard firmware) and 'power'
+        (firmware with the suffix _b).
+        """
+        resp = await self.api._request("getMaxPower")
+        if not resp or not isinstance(resp.get("data"), dict):
+            return None
+        data = resp["data"]
+        raw_val = data.get("maxPower")
+        if raw_val in (None, "", "null"):
+            raw_val = data.get("power")
+        if raw_val in (None, "", "null"):
+            return None
+        return int(float(raw_val))
+
     async def _fetch_max_power(self) -> None:
         """Fetch the current power limits from the inverter.
 
@@ -521,7 +543,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
                 # after nightly restart it equals flash, but during the day
                 # the user may have set a different RAM value.
                 try:
-                    ram_val = await self.api.get_max_power()
+                    ram_val = await self._read_inverter_max_power()
                     if ram_val is not None and float(ram_val) != 0:
                         self.current_max_power = float(ram_val)
                     else:
@@ -548,7 +570,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
 
         # Older firmware: getMaxPower persists across restarts (writes flash)
         try:
-            result = await self.api.get_max_power()
+            result = await self._read_inverter_max_power()
             if result is not None and float(result) != 0:
                 self.current_max_power = float(result)
                 LOGGER.debug(
@@ -793,7 +815,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
                 "device_version": self.device_version,
                 "device_ip": self.device_ip,
             })
-        except (OSError, TypeError, ValueError, HomeAssistantError) as err:
+        except (OSError, HomeAssistantError) as err:
             LOGGER.warning(
                 "[%s] Could not persist coordinator state to storage: %s. "
                 "Sensor history and power limit may not survive a restart.",
@@ -1189,7 +1211,18 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
 
         except DEVICE_ERRORS as err:
             self._consecutive_errors += 1
-            if self._consecutive_errors == 1:
+            if isinstance(err, RESPONSE_ERRORS):
+                # Content problem, not a connection problem: either malformed data
+                # from the inverter or a bug in this integration. Cached data is
+                # served either way, but keep the traceback in the log so that a
+                # bug is not mistaken for an unreachable inverter.
+                if self._consecutive_errors == 1 or self._consecutive_errors % 50 == 0:
+                    LOGGER.warning(
+                        "[%s] Inverter response could not be processed (%s)"
+                        " – serving cached data.",
+                        self._log_id, _fmt_err(err), exc_info=err,
+                    )
+            elif self._consecutive_errors == 1:
                 LOGGER.debug(
                     "[%s] Inverter unreachable – serving cached data. Error: %s",
                     self._log_id, _fmt_err(err),
@@ -1244,6 +1277,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
                     self._detail_supported = False
                     return None
                 self._detail_supported = True
+                self._detail_fail_count = 0
                 has_dc_fields = any(
                     d.get(k) not in (None, "", "null") for k in ("v1", "v2", "c1", "c2")
                 )
@@ -1282,11 +1316,23 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
                 return detail
         except DEVICE_ERRORS as err:
             if self._detail_supported is None:
-                LOGGER.debug(
-                    "[%s] getOutputDataDetail not available on this firmware: %s",
-                    self._log_id, _fmt_err(err),
-                )
-                self._detail_supported = False
+                self._detail_fail_count += 1
+                if self._detail_fail_count >= _DETAIL_MAX_FAILURES:
+                    LOGGER.debug(
+                        "[%s] getOutputDataDetail marked unsupported after %d consecutive errors: %s",
+                        self._log_id,
+                        self._detail_fail_count,
+                        _fmt_err(err),
+                    )
+                    self._detail_supported = False
+                else:
+                    LOGGER.debug(
+                        "[%s] getOutputDataDetail temporarily unavailable (%d/%d): %s",
+                        self._log_id,
+                        self._detail_fail_count,
+                        _DETAIL_MAX_FAILURES,
+                        _fmt_err(err),
+                    )
         return None
 
     async def _get_alarm_texts(self) -> dict:
@@ -1490,7 +1536,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
             _restore_attempt = self._stable_polls_after_error - 1
             if not self._power_limit_restored and _restore_attempt <= _MAX_RESTORE_ATTEMPTS:
                 try:
-                    inverter_limit = await self.api.get_max_power()
+                    inverter_limit = await self._read_inverter_max_power()
                     LOGGER.debug(
                         "[%s] Power limit check: inverter RAM=%sW, stored=%sW",
                         self._log_id, inverter_limit, self.current_max_power,
@@ -1531,7 +1577,7 @@ class ApSystemsDataCoordinator(DataUpdateCoordinator[ApSystemsSensorData]):
                 self._power_limit_verify_count += 1
                 self._power_limit_verify_at = 0.0  # clear; may be rescheduled below
                 try:
-                    inverter_limit = await self.api.get_max_power()
+                    inverter_limit = await self._read_inverter_max_power()
                     if inverter_limit is not None and abs(float(inverter_limit) - self.current_max_power) > 1:
                         await self.api.set_max_power(int(self.current_max_power))
                         LOGGER.debug(

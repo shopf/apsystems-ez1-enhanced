@@ -149,6 +149,9 @@ Der EZ1-D (bis 1800W) wird unterstützt. Die Leistungsgrenze wird dynamisch vom 
 ### ✨ Automatische Modellerkennung
 Das Gerätemodell (EZ1-M, EZ1-SPE, EZ1-LV, EZ1-H, EZ1D-L, EZ1D, EZ1D-H) wird automatisch anhand der vom Gerät gemeldeten maximalen Leistung (`maxPower`) erkannt und im Gerätenamen angezeigt – kein manuelles Eintragen mehr nötig. Unbekannte Modelle werden einmalig geloggt mit der Bitte, ein Issue mit dem `maxPower`-Wert zu eröffnen, damit das Modell ergänzt werden kann.
 
+### ✨ Automatische Netzwerkerkennung (DHCP Discovery)
+Wechselrichter im lokalen Netzwerk (`apsystems*`) werden von Home Assistant automatisch erkannt und können direkt per Klick hinzugefügt werden. Ändert sich die IP-Adresse eines bereits eingerichteten Geräts per DHCP, wird sie automatisch aktualisiert.
+
 ### ✨ Lifetime-Energie-Offsets
 Im Reconfigure-Dialog kann der Lifetime-Energie-Offset pro Eingang eingetragen werden und jederzeit nachträglich korrigiert werden – etwa wenn ein falscher Wert eingetragen wurde. Negative Werte reduzieren den angezeigten Zähler dauerhaft; ein entsprechender Warnhinweis wird im Formular angezeigt.
 
@@ -335,6 +338,20 @@ Diese Integration ist nicht mit APsystems oder Sonnenladen GmbH verbunden. Ziel 
 
 ---
 
+## Sprachen
+
+| Sprache | Code | Status |
+|----------|------|--------|
+| Deutsch | `de` | ✅ Vollständig |
+| Englisch | `en` | ✅ Vollständig |
+| Französisch | `fr` | ✅ Vollständig |
+| Spanisch | `es` | ✅ Vollständig |
+| Portugiesisch | `pt` | ✅ Vollständig |
+
+Du wünschst dir eine weitere Sprache oder hast einen kleinen Übersetzungsfehler entdeckt? Eröffne einfach eine [Discussion](https://github.com/shopf/apsystems-ez1-enhanced/discussions) oder reiche direkt einen Pull Request ein – Beiträge sind herzlich willkommen!
+
+---
+
 ## Lizenz
 
 MIT License – siehe [LICENSE](LICENSE)
@@ -450,7 +467,7 @@ Without this fix, the reset would corrupt the HA statistics database for `TOTAL_
 
 ### 🐛 Fix: "Today's Production" sensors jump backward during the day
 **Affected versions:** All, especially noticeable on battery-backed systems (e.g. EZ1 behind a Marstek B2500) with low, continuous output
-**Details:** After an inverter restart or a firmware bug can reset `e1`/`e2` (today's production per input) to an incorrect, lower value mid-day – not reliably to exactly `0.0`, but to an arbitrary intermediate value (observed in the field: `0.01 kWh`).
+**Details:** After an inverter restart, a firmware bug can reset `e1`/`e2` (today's production per input) to an incorrect, lower value mid-day – not reliably to exactly `0.0`, but to an arbitrary intermediate value (observed in the field: `0.01 kWh`).
 
 ---
 
@@ -489,6 +506,9 @@ The EZ1-D (up to 1800W) is supported. The power limit is read dynamically from t
 
 ### ✨ Automatic model detection
 The device model (EZ1-M, EZ1-SPE, EZ1-LV, EZ1-H, EZ1D-L, EZ1D, EZ1D-H) is automatically detected based on the maximum power (`maxPower`) reported by the device, and shown in the device name – no manual entry needed. Unknown models are logged once, asking the user to open an issue with the `maxPower` value so the model can be added.
+
+### ✨ Automatic network discovery (DHCP)
+Inverters on the local network (`apsystems*`) are automatically discovered by Home Assistant and can be added with a single click. If an already-configured inverter receives a new IP address via DHCP, it is updated automatically.
 
 ### ✨ Lifetime energy offsets
 The lifetime energy offset per input can be entered in the Reconfigure dialog and corrected afterwards at any time – for example if an incorrect value was entered. Negative values permanently reduce the displayed counter; a corresponding warning is shown in the form.
